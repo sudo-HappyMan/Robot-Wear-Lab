@@ -17,6 +17,8 @@ def read_json(path,default=None):
 def index():return send_from_directory(app.static_folder,'index.html')
 
 @app.get('/api/status')
+# I read progress from disk because the download and study run in separate workers.
+# A spinning button is a poor witness for a multi-gigabyte download.
 def status():
     download=read_json(ROOT/'downloads/raw_status.json',dict(state='not_started',downloaded=0,total=0))
     job=read_json(ROOT/'results/job.json',dict(state='idle'))

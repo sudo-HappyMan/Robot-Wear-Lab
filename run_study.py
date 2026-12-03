@@ -6,6 +6,8 @@ if hasattr(sys.stdout, 'reconfigure'):
 from wearlab.config import ROOT,ensure_dirs
 from wearlab.acquire import atomic_json
 
+# I save progress as the prepare and benchmark steps run so the dashboard can report it.
+# The progress bar gets evidence before it gets optimism.
 def run(action='all',alpha=.05):
     ensure_dirs()
     def progress(message,fraction):

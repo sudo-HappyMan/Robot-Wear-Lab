@@ -5,6 +5,8 @@ from sklearn.linear_model import Ridge
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
+# I use simple motion terms to explain normal torque before looking at the residual.
+# An unusual move shouldn't automatically earn the robot a repair ticket.
 def mechanics_features(x,friction=True):
     q=x[...,:6];v=x[...,6:12];a=x[...,12:18]
     parts=[np.sin(q),np.cos(q),a]

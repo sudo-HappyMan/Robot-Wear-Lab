@@ -67,6 +67,8 @@ def audit_task(scores, task, method, alpha):
     return rows
 
 
+# I first check that putting every operation back reproduces the benchmark.
+# Even an omission test starts by taking attendance.
 def verify_baseline(rows, task, method):
     saved = task['methods'][method]
     for calibration, expected in [('source', saved), ('early_target', saved['target_calibrated'])]:
@@ -103,8 +105,8 @@ def run_audit(root=ROOT):
                'rows': rows}
     (output / 'operation_audit.json').write_text(json.dumps(summary, indent=2), encoding='utf-8')
     lines = ['# Does one motion operation change the result?', '',
-             'This check uses the saved scores. It removes one target operation at a time, takes the median of the motions left, and counts alarms again. The model and source threshold stay fixed. The early target threshold is recalculated using only the remaining motions’ early healthy cycles.', '',
-             'Before writing this file, the full-operation rows were checked against the main benchmark. Each row still tests the same 30 healthy and 50 late-fault rank positions. Taking out an operation does **not** create a new robot experiment.', '',
+             'I leave out one target operation at a time, take the median of the remaining scores, and count alarms again. I keep the model and source threshold fixed and recalculate the target threshold from the remaining motions’ early healthy cycles.', '',
+             'I checked the full-operation rows against the main benchmark. Every row still uses the same 30 healthy and 50 late-fault rank positions from the same robot.', '',
              '| Task | Calibration | Full: detected / 50 | After any one omission | Full: healthy alarms / 30 | After any one omission |',
              '|---|---|---:|---:|---:|---:|']
     for task_id in study['tasks']:
@@ -116,10 +118,10 @@ def run_audit(root=ROOT):
             alarms = f"{min(row['healthy_false_alarms'] for row in omitted)}–{max(row['healthy_false_alarms'] for row in omitted)} / 30"
             lines.append(f"| {task_id} | {calibration.replace('_', ' ')} | {full['faults_detected']} | {detection} | {full['healthy_false_alarms']} | {alarms} |")
     lines += ['', '## What stands out', '',
-              '- Task 2 with early target calibration detects all 50 late-fault groups and alarms on 3 of 30 healthy groups in the full group. Omitting one operation changes detection to as few as 33 of 50. That result is useful, but it depends somewhat on which motions are grouped.',
+              '- Task 2 with early target calibration detects all 50 late-fault groups and alarms on 3 of 30 healthy groups in the full group. Omitting one operation changes detection to as few as 33 of 50. I would report that range alongside the full-group result.',
               '- For Tasks 4–6, the source-calibrated residual alarms on all 30 healthy groups even after any one target operation is removed. The motion-transfer failure is therefore not explained by a single operation.',
               '- Early target calibration solves some false alarms, but on Tasks 5 and 6 it detects none of the late-fault groups in the full group. Fewer alarms alone cannot be called better wear detection.',
-              '- This audit is descriptive. The operations share one physical robot and one degradation process; the omission range is not a confidence interval for new robots.', '',
+              '- I use the omission range to describe sensitivity within this one robot and fault progression.', '',
               'The complete numbers for all four monitors and all omitted operations are in `operation_audit.csv`.']
     (output / 'OPERATION_AUDIT.md').write_text('\n'.join(lines) + '\n', encoding='utf-8')
     return summary

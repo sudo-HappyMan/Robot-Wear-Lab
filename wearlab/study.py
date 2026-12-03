@@ -25,6 +25,8 @@ def metrics(healthy,faulty,threshold):
                 false_alarm_interval=wilson(fp,len(healthy)),detection_interval=wilson(tp,len(faulty)),
                 roc=dict(fpr=fpr.tolist(),tpr=tpr.tolist()))
 
+# I align the scores by local cycle rank before taking the median across operations.
+# The operations don't share a wall clock, however convenient that would be.
 def group_scores(scored,operations,split,method):
     values=[];ranks=[]
     for op in operations:
@@ -36,6 +38,7 @@ def group_scores(scored,operations,split,method):
     # The final 50 cycles line up from the end of each operation.
     return np.median(np.array(values),axis=0)
 
+# I fit on source motion and keep the target calibration and evaluation ranks separate.
 def run_study(alpha=.05,seed=17,progress=lambda message,percent:None):
     if alpha not in (.05,.1,.2):raise ValueError('Alarm budget must be 0.05, 0.10 or 0.20')
     ensure_dirs();start=time.monotonic();cache={};fitted={};task_results={};export=[]

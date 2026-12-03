@@ -1,3 +1,5 @@
+# I rerun the omission check from saved scores so I don't have to refit the models.
+# The robot has already done enough laps.
 """Check each task again after leaving out one motion."""
 from wearlab.audit import run_audit
 

@@ -3,6 +3,8 @@ import io, json, zipfile, requests
 from pathlib import Path
 from download_data import URL, SIZE, ROOT
 
+# I read just enough of the remote ZIP for Python to inspect its directory.
+# This is the table of contents. Fetching the whole book can wait.
 class RemoteFile(io.RawIOBase):
     def __init__(self): self.pos = 0; self.session = requests.Session()
     def seekable(self): return True

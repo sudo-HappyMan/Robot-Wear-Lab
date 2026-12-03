@@ -8,6 +8,8 @@ URL = 'https://zenodo.org/api/records/20817531/files/ME-AD.zip/content'
 SIZE = 10788420015
 MD5 = 'c74dedb954931034d1870db8cd13e33b'
 
+# I keep partial bytes for resumes and verify the full archive before renaming it.
+# Ten gigabytes is a lot to download on a hunch.
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--root', type=Path, default=ROOT)

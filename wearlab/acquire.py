@@ -37,6 +37,8 @@ def plans():
     out.sort(key=lambda p:(0 if p['operation'].startswith(('2','3')) else 1,p['operation'],p['part']))
     return out
 
+# I resume each byte range on disk and check the CSV member when I read it.
+# The network can take a break without sending me back to byte zero.
 def download(workers=8):
     ensure_dirs(); folder=ROOT/'downloads/raw_ranges'; folder.mkdir(exist_ok=True)
     plan=plans(); atomic_json(ROOT/'metadata/range_plan.json',plan)

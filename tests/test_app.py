@@ -1,6 +1,8 @@
 import unittest
 from app import app
 
+# I check the dashboard's API with the test client before I blame the browser.
+# The browser has plenty of other ways to ruin my afternoon.
 class AppTests(unittest.TestCase):
     def setUp(self):self.client=app.test_client()
     def test_home_and_status(self):

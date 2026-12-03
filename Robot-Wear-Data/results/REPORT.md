@@ -4,18 +4,18 @@ Run saved 2026-12-02 12:31:12.
 
 Source: ME-AD v1, Mitsubishi Electric Research Laboratories and collaborators. https://doi.org/10.5281/zenodo.20817531. Dataset license: CC-BY-SA-4.0.
 
-These numbers are my independent analysis of the dataset, not the published benchmark.
+I used my own motion grouping and alarm calibration to analyze the recordings.
 
 ## The question
 Can a torque residual catch wear without mistaking a new robot motion for a fault?
 
 ## How the test works
 
-- Fit the models on source-motion cycle ranks 0–19.
-- Set a threshold using known-healthy ranks 20–39, either from the source motion or the early target motion.
-- Test that threshold on target ranks 40–69 (healthy) and the final 50 (clearly faulty). The middle cycles are left unlabeled.
-- For a task with several operations, take the median score at each matching local rank. That is different from the dataset paper’s benchmark.
-- A threshold crossing in the unlabeled middle is a signal to inspect, not a verified prediction of failure time.
+- I fit on source-motion cycle ranks 0–19.
+- I set a threshold using known-healthy ranks 20–39 from the source motion or early target motion.
+- I test on target ranks 40–69 (healthy) and the final 50 (clearly faulty). I leave the middle unlabeled.
+- For tasks with several operations, I take the median score at each matching local rank.
+- An alarm in the unlabeled middle tells me which signal to inspect.
 
 Target calibration alarm budget: 5%. Random seed: 17.
 

@@ -10,6 +10,8 @@ A = OPERATIONS[:4]
 B = OPERATIONS[4:8]
 C = OPERATIONS[8:14]
 D = OPERATIONS[14:]
+# I keep the train and test operation lists together so I can see which motions transfer.
+# Task numbers are short. Explaining a mixed-up split is not.
 TASKS = {
     '1': dict(train=A, test=A, name='Same layouts · half speed'),
     '2': dict(train=A, test=B, name='Transfer to full speed'),

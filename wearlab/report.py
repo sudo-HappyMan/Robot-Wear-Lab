@@ -7,6 +7,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 from .config import ROOT,METHODS
 
+# I plot fault detection next to healthy false alarms so both matter in the comparison.
+# A detector that rings all day is excellent at ringing all day.
 def write_report(result):
     folder=ROOT/'results';tasks=result['tasks'];plt.rcParams.update({'font.family':'DejaVu Sans','font.size':10,'axes.spines.top':False,'axes.spines.right':False})
     colors=['#8793a5','#8b65be','#157d83','#c48132']
@@ -35,14 +37,14 @@ def write_report(result):
     fig.savefig(folder/'calibration_comparison.svg');plt.close(fig)
     text=['# Robot Wear Lab: what the recordings showed','',f"Run saved {time.strftime('%Y-%m-%d %H:%M:%S',time.localtime(result['created']))}.",'',
           'Source: ME-AD v1, Mitsubishi Electric Research Laboratories and collaborators. https://doi.org/10.5281/zenodo.20817531. Dataset license: CC-BY-SA-4.0.','',
-          'These numbers are my independent analysis of the dataset, not the published benchmark.','',
+          'I used my own motion grouping and alarm calibration to analyze the recordings.','',
           '## The question','Can a torque residual catch wear without mistaking a new robot motion for a fault?','',
           '## How the test works','']
-    text += ['- Fit the models on source-motion cycle ranks 0–19.',
-             '- Set a threshold using known-healthy ranks 20–39, either from the source motion or the early target motion.',
-             '- Test that threshold on target ranks 40–69 (healthy) and the final 50 (clearly faulty). The middle cycles are left unlabeled.',
-             '- For a task with several operations, take the median score at each matching local rank. That is different from the dataset paper’s benchmark.',
-             '- A threshold crossing in the unlabeled middle is a signal to inspect, not a verified prediction of failure time.']
+    text += ['- I fit on source-motion cycle ranks 0–19.',
+             '- I set a threshold using known-healthy ranks 20–39 from the source motion or early target motion.',
+             '- I test on target ranks 40–69 (healthy) and the final 50 (clearly faulty). I leave the middle unlabeled.',
+             '- For tasks with several operations, I take the median score at each matching local rank.',
+             '- An alarm in the unlabeled middle tells me which signal to inspect.']
     text += ['',f"Target calibration alarm budget: {result['alpha']:.0%}. Random seed: {result['seed']}.",'',
              '| Task | Method | Calibration | AUROC | Detection | Healthy false alarms | Inference ms/cycle |','|---|---|---|---:|---:|---:|---:|']
     for t,task in tasks.items():

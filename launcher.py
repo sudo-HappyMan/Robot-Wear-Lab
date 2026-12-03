@@ -17,6 +17,8 @@ def choose_folder():
     return Path(name) if name else None
 
 
+# I choose the data folder before importing the app so workers share the same paths.
+# A missing cache and a cache on another drive look annoyingly similar.
 def main():
     p=argparse.ArgumentParser(description='Robot Wear Lab')
     p.add_argument('--port',type=int,default=8771)

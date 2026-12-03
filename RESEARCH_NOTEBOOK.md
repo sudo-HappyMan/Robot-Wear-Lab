@@ -1,35 +1,19 @@
-# Research notebook
+# How I tested the wear detector
 
-## The question
+I wanted to see whether a detector would still spot a degrading joint when the robot changed its motion. I compare torque magnitude, Isolation Forest, a Ridge model that predicts torque from motion, and the same Ridge model with velocity and friction terms removed. My residual is measured torque minus predicted torque.
 
-If the robot changes its motion, can a torque-based detector still notice a degrading joint without shouting “fault” at every healthy cycle?
+## What I held fixed
 
-The approach here is to predict torque from position, velocity, and acceleration, then watch the prediction error. Velocity and friction-like terms might help explain ordinary motion changes. They also might not. A residual is only useful if it catches the late faulty recordings *and* keeps healthy false alarms down.
+I clean the position, velocity, acceleration, and torque signals and store 128 samples per cycle. I exclude acceleration spikes and nearby samples, and keep the original cycle ranks when I reject a file. I fixed Ridge regularization at 10, used 160 Isolation Forest trees and seed 17, and set a 5% calibration alarm budget. My sustained alarm marker requires five consecutive high scores.
 
-The first benchmark fixed these choices before comparing results: Ridge regularization 10, Isolation Forest with 160 trees, seed 17, 128 samples per cycle, a 5% calibration alarm budget, and five consecutive high scores for the descriptive alarm marker. The exact splits and task definitions are in the code.
+I fit on source ranks 0–19 and calibrate on known-healthy ranks 20–39. I test on target ranks 40–69 (healthy) and the final 50 (late fault). I take the median across operations at each matching local rank. This grouping is different from the published benchmark's concatenation.
 
-## 2026-12-02: one motion at a time
+I compare thresholds set from source motion and early healthy target motion. The model stays fixed in both cases. The target threshold is retrospective because I already know that part of the target recording is healthy.
 
-Could a strong task result come mostly from one recorded motion? The audit removes each target operation from the group median in turn. Before using those rows, it recalculates the full group and checks that it matches the saved benchmark for every task and monitor.
+## What I checked next
 
-Task 2 is the interesting one. With early target calibration, the full group catches 50/50 late-fault groups and gives 3/30 healthy alarms. Leave out one motion and detection can fall to 33/50. That does not erase the result, but “50/50” should not be presented as if it were stable across every motion choice.
+I left out one target operation at a time, then checked that using every operation reproduced the saved benchmark for every task and monitor. The [motion audit](Robot-Wear-Data/results/OPERATION_AUDIT.md) shows which results were sensitive to that choice. Every comparison still comes from the same robot and fault progression.
 
-Tasks 4–6 show the other side of the problem. A source-motion threshold alarms on all 30 healthy groups, even if any one target operation is removed. Early target calibration quiets the detector, but for Tasks 5 and 6 it then misses all 50 late-fault groups in the full group. Fewer alarms are not automatically a win.
+I leave the middle cycles without an exact onset label. A sustained alarm there is a reason to inspect the signal. The residual measures prediction error, and the inference timing is from desktop CPU runs. To test this on hardware, I'd need independent robots and recordings with better fault timing.
 
-All of this is still one physical robot and one fault progression. Removing an operation is a sensitivity check, not a fresh trial or a result for a second robot. There is also no exact fault-onset label in the long middle section, so an early score crossing is not a measured remaining-life prediction.
-
-Next question: would training with several motion programs work better than changing only the alarm threshold when the motion changes?
-
-## Notes for the next experiment
-
-Date:
-
-What I expected:
-
-What I changed in the code or analysis:
-
-What I checked before looking at the test results:
-
-What the results actually showed:
-
-What still bothers me:
+My next question is whether training on several motion programs would help more than recalibrating the alarm when the motion changes.

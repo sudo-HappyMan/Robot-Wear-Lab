@@ -8,6 +8,8 @@ from wearlab.study import group_scores,metrics,wilson
 from wearlab.audit import grouped,audit_task,verify_baseline
 from wearlab.acquire import RawArchive
 
+# I check the scoring rules with fixtures small enough to work through by hand.
+# Tiny fixtures make it harder for a big dataset to hide a bad split.
 class ProtocolTests(unittest.TestCase):
     def test_operation_audit_recomputes_median_and_target_threshold(self):
         scores = {}

@@ -11,6 +11,8 @@ SAMPLES = 128
 SIGNS = np.array([-1.,-1.,1.,1.,-1.,-1.])
 SUMMARY_NAMES = [f'{kind}_j{j}' for kind in ('position_mean','position_std','velocity_rms','acceleration_rms','torque_rms','torque_p95') for j in range(1,7)]
 
+# I keep the original timestamps through cleaning so a rejected stretch stays visible.
+# The robot can skip a beat. The time axis can't pretend it didn't.
 def clean_cycle(raw):
     a=np.loadtxt(io.BytesIO(raw),delimiter=',',ndmin=2)
     if a.shape[1]<24: raise ValueError(f'Expected at least 24 columns, got {a.shape[1]}')
