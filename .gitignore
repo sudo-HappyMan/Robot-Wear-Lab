@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+*.log
+*.zip
+*.npz
+*.pkl
+.release-build/
+Releases/
+data_folder.txt
+Robot-Wear-Data/cache/
+Robot-Wear-Data/downloads/
+Robot-Wear-Data/data/
+Robot-Wear-Data/results/job.json
